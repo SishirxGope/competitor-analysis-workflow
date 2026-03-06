@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ company.name }} — Competitor Analysis Report</title>
+
+  {# Google Fonts: load heading and body fonts dynamically #}
+  {% set fonts_to_load = [] %}
+  {% if fonts.heading %}{% set _ = fonts_to_load.append(fonts.heading | replace(' ', '+') + ':wght@400;600;700') %}{% endif %}
+  {% if fonts.body and fonts.body != fonts.heading %}{% set _ = fonts_to_load.append(fonts.body | replace(' ', '+') + ':wght@400;500;600') %}{% endif %}
+  {% if fonts_to_load %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family={{ fonts_to_load | join('&family=') }}&display=swap" rel="stylesheet">
+  {% endif %}
+
+  <style>
+    {{ css_content }}
+  </style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!--  COVER PAGE                                                  -->
+<!-- ============================================================ -->
+<div class="cover-page">
+  {% if logo_b64 %}
+  <img class="logo" src="data:image/{{ logo_format }};base64,{{ logo_b64 }}" alt="{{ company.name }} logo">
+  {% endif %}
+
+  <h1>Competitor Analysis</h1>
+  <div class="cover-accent-bar"></div>
+  <div class="subtitle">{{ company.name }}</div>
+  <div class="subtitle" style="font-size:10pt; margin-top:3mm;">{{ company.industry }}</div>
+
+  <div class="cover-meta">
+    Report generated {{ report_date }} &nbsp;·&nbsp; {{ competitors | length }} competitor{{ 's' if competitors | length != 1 else '' }} analyzed
+  </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!--  RUNNING FOOTER (appears on all pages after cover)          -->
+<!-- ============================================================ -->
+<div class="page-footer">
+  <div>
+    {% if logo_b64 %}
+    <img class="footer-logo" src="data:image/{{ logo_format }};base64,{{ logo_b64 }}" alt="{{ company.name }}">
+    {% else %}
+    <span style="font-weight:600;">{{ company.name }}</span>
+    {% endif %}
+  </div>
+  <div class="page-num"></div>
+  <div class="footer-date">{{ report_date }}</div>
+</div>
+
+
+<!-- ============================================================ -->
+<!--  EXECUTIVE SUMMARY                                           -->
+<!-- ============================================================ -->
+<div class="exec-summary">
+  <h1>Executive Summary</h1>
+  <hr class="section-rule">
+
+  <p style="font-size:10pt; margin-bottom:6mm;">
+    This report covers <strong>{{ competitors | length }} competitor{{ 's' if competitors | length != 1 else '' }}</strong>
+    in the <strong>{{ company.industry }}</strong> space. It highlights key threats, strategic opportunities,
+    and areas where <strong>{{ company.name }}</strong> can differentiate.
+  </p>
+
+  <div class="summary-grid">
+    <!-- Threat overview -->
+    <div class="summary-card">
+      <h3>Competitor Threat Levels</h3>
+      <ul>
+        {% for c in competitors %}
+        <li>
+          {{ c.competitor_name }}
+          <span style="float:right; font-weight:600;
+            color: {% if c.threat_level == 'high' %}#c0392b{% elif c.threat_level == 'medium' %}#d68910{% else %}#1e8449{% endif %};">
+            {{ c.threat_level | upper if c.threat_level else 'N/A' }}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Top opportunities -->
+    <div class="summary-card">
+      <h3>Top Opportunities for {{ company.name }}</h3>
+      <ul>
+        {% set all_opps = [] %}
+        {% for c in competitors %}
+          {% if c.opportunities_for_us %}
+            {% for opp in c.opportunities_for_us[:2] %}
+              {% set _ = all_opps.append(opp) %}
+            {% endfor %}
+          {% endif %}
+        {% endfor %}
+        {% for opp in all_opps[:5] %}
+        <li>{{ opp }}</li>
+        {% endfor %}
+        {% if not all_opps %}
+        <li>See per-competitor sections for detailed opportunities.</li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <!-- Rating overview -->
+    <div class="summary-card">
+      <h3>Customer Rating Snapshot</h3>
+      <ul>
+        {% for c in competitors %}
+        {% set rating = c.customer_sentiment.overall_rating if c.customer_sentiment else None %}
+        <li>
+          {{ c.competitor_name }}
+          <span style="float:right;">
+            {% if rating %}
+              {{ "%.1f"|format(rating) }}/5
+            {% else %}
+              N/A
+            {% endif %}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Pricing models -->
+    <div class="summary-card">
+      <h3>Pricing Models</h3>
+      <ul>
+        {% for c in competitors %}
+        {% set pricing = c.pricing if c.pricing else {} %}
+        <li>
+          {{ c.competitor_name }}
+          <span style="float:right; font-size:8pt; color:#555;">{{ pricing.get('pricing_model', 'unknown') }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!--  PER-COMPETITOR SECTIONS                                     -->
+<!-- ============================================================ -->
+{% for c in competitors %}
+<div class="competitor-section">
+
+  <!-- Header bar -->
+  <div class="competitor-header">
+    <div class="competitor-header-left">
+      <h2>{{ c.competitor_name }}</h2>
+      <div class="competitor-url">{{ c.competitor_url }}</div>
+    </div>
+    {% if c.threat_level %}
+    <div>
+      <span class="threat-badge threat-{{ c.threat_level }}">
+        {{ c.threat_level | upper }} THREAT
+      </span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Positioning & messaging -->
+  <h3>Messaging & Positioning</h3>
+  <div class="analysis-grid">
+    <div class="analysis-card full-width">
+      <h4>Value Proposition</h4>
+      <p>{{ c.positioning.primary_value_prop if c.positioning else 'Data not available.' }}</p>
+    </div>
+
+    <div class="analysis-card">
+      <h4>Target Audience</h4>
+      <p>{{ c.positioning.target_audience if c.positioning else '—' }}</p>
+    </div>
+
+    <div class="analysis-card">
+      <h4>Tone & Style</h4>
+      <p>{{ c.positioning.tone | capitalize if c.positioning and c.positioning.tone else '—' }}</p>
+    </div>
+
+    {% if c.positioning and c.positioning.key_differentiators %}
+    <div class="analysis-card full-width">
+      <h4>Key Differentiators They Emphasise</h4>
+      <ul>
+        {% for d in c.positioning.key_differentiators %}
+        <li>{{ d }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Pricing -->
+  <h3>Pricing</h3>
+  <div class="analysis-grid">
+    {% set p = c.pricing if c.pricing else {} %}
+    <div class="analysis-card">
+      <h4>Overview</h4>
+      <p>{{ p.get('summary', 'No pricing data available.') }}</p>
+      <div class="mt-4">
+        <div class="kv-row">
+          <span class="kv-label">Model</span>
+          <span>{{ p.get('pricing_model', '—') | capitalize }}</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-label">Free Tier</span>
+          <span>
+            {% if p.get('free_tier') == true %}Yes
+            {% elif p.get('free_tier') == false %}No
+            {% else %}Unknown{% endif %}
+          </span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-label">Transparency</span>
+          <span>{{ p.get('pricing_transparency', '—') | capitalize }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% if p.get('price_signals') %}
+    <div class="analysis-card">
+      <h4>Price Signals Found</h4>
+      <ul>
+        {% for signal in p.price_signals[:6] %}
+        <li>{{ signal }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Customer sentiment -->
+  <h3>Customer Sentiment</h3>
+  <div class="analysis-grid">
+    {% set cs = c.customer_sentiment if c.customer_sentiment else {} %}
+
+    <div class="analysis-card">
+      <h4>Overview</h4>
+      {% if cs.get('overall_rating') %}
+      <div class="rating-display" style="margin-bottom:3mm;">
+        <span>{{ "%.1f"|format(cs.overall_rating) }} / 5</span>
+        <span class="rating-stars">
+          {% for i in range(cs.overall_rating | int) %}★{% endfor %}{% if (cs.overall_rating % 1) >= 0.5 %}½{% endif %}
+        </span>
+      </div>
+      {% endif %}
+      <div class="kv-row">
+        <span class="kv-label">Sentiment</span>
+        <span>{{ cs.get('sentiment', '—') | capitalize }}</span>
+      </div>
+      <div class="kv-row">
+        <span class="kv-label">Volume</span>
+        <span>{{ cs.get('review_volume', '—') | capitalize }}</span>
+      </div>
+    </div>
+
+    <div class="analysis-card card-strengths">
+      <h4>What Customers Love</h4>
+      <ul>
+        {% if cs.get('top_praise') %}
+          {% for item in cs.top_praise %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        {% else %}
+          <li class="text-muted">No data available</li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="analysis-card card-weaknesses full-width">
+      <h4>Common Complaints</h4>
+      <ul>
+        {% if cs.get('top_complaints') %}
+          {% for item in cs.top_complaints %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        {% else %}
+          <li class="text-muted">No data available</li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- SEO & Content -->
+  <h3>SEO & Content Strategy</h3>
+  <div class="analysis-grid">
+    {% set seo = c.seo_and_content if c.seo_and_content else {} %}
+    <div class="analysis-card">
+      <h4>Content Investment</h4>
+      <div class="kv-row">
+        <span class="kv-label">Level</span>
+        <span class="badge badge-{{ seo.get('content_investment', 'unknown') }}">
+          {{ seo.get('content_investment', 'Unknown') | upper }}
+        </span>
+      </div>
+      <div class="kv-row">
+        <span class="kv-label">Blog</span>
+        <span>
+          {% if seo.get('blog_presence') == true %}Active blog
+          {% elif seo.get('blog_presence') == false %}No blog found
+          {% else %}Unknown{% endif %}
+        </span>
+      </div>
+      <div class="kv-row">
+        <span class="kv-label">Comparison pages</span>
+        <span>
+          {% if seo.get('comparison_targeting') == true %}Yes — targeting alternatives
+          {% elif seo.get('comparison_targeting') == false %}No
+          {% else %}Unknown{% endif %}
+        </span>
+      </div>
+    </div>
+
+    {% if seo.get('content_themes') %}
+    <div class="analysis-card">
+      <h4>Content Themes</h4>
+      <ul>
+        {% for theme in seo.content_themes %}
+        <li>{{ theme }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Strengths / Weaknesses / Opportunities -->
+  <h3>SWOT Snapshot</h3>
+  <div class="analysis-grid">
+    <div class="analysis-card card-strengths">
+      <h4>Strengths</h4>
+      <ul>
+        {% if c.strengths %}
+          {% for s in c.strengths %}
+          <li>{{ s }}</li>
+          {% endfor %}
+        {% else %}
+          <li class="text-muted">No data</li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="analysis-card card-weaknesses">
+      <h4>Weaknesses / Gaps</h4>
+      <ul>
+        {% if c.weaknesses %}
+          {% for w in c.weaknesses %}
+          <li>{{ w }}</li>
+          {% endfor %}
+        {% else %}
+          <li class="text-muted">No data</li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="analysis-card card-opportunities full-width">
+      <h4>Opportunities for {{ company.name }}</h4>
+      <ul>
+        {% if c.opportunities_for_us %}
+          {% for o in c.opportunities_for_us %}
+          <li>{{ o }}</li>
+          {% endfor %}
+        {% else %}
+          <li class="text-muted">No data</li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  {% if c.threat_reasoning %}
+  <div style="margin-top:4mm; font-size:8.5pt; color: var(--color-text-light); border-top: 0.5px solid #ddd; padding-top:3mm;">
+    <strong>Threat assessment:</strong> {{ c.threat_reasoning }}
+  </div>
+  {% endif %}
+
+</div>
+{% endfor %}
+
+
+<!-- ============================================================ -->
+<!--  FINAL: OPPORTUNITIES FOR YOUR BUSINESS                     -->
+<!-- ============================================================ -->
+<div class="opportunities-section">
+  <h1>Strategic Opportunities for {{ company.name }}</h1>
+  <hr class="section-rule">
+  <p style="font-size:10pt; margin-bottom:6mm;">
+    Synthesized from across all {{ competitors | length }} competitors, these are the highest-priority
+    areas where {{ company.name }} can gain ground.
+  </p>
+
+  {% set all_opps = [] %}
+  {% for c in competitors %}
+    {% if c.opportunities_for_us %}
+      {% for opp in c.opportunities_for_us %}
+        {% set _ = all_opps.append({'opp': opp, 'source': c.competitor_name}) %}
+      {% endfor %}
+    {% endif %}
+  {% endfor %}
+
+  {% if all_opps %}
+    {% for item in all_opps %}
+    <div class="opportunity-item">
+      <h4>{{ item.opp }}</h4>
+      <p class="text-muted text-small">Identified via analysis of: {{ item.source }}</p>
+    </div>
+    {% endfor %}
+  {% else %}
+  <p class="text-muted">No specific opportunities were identified. Ensure analysis files are complete.</p>
+  {% endif %}
+
+  <div style="margin-top:12mm; padding:5mm 6mm; background:#f7f7f7; border-radius:4px; font-size:8.5pt; color: var(--color-text-light);">
+    <strong>About this report:</strong> Research was conducted using automated web scraping and Google Search analysis.
+    Data reflects publicly available information at the time of the report date. Ratings and review counts are approximate.
+    This report is for internal strategic planning purposes only.
+  </div>
+</div>
+
+</body>
+</html>

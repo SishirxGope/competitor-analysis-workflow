@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install -r requirements.txt --quiet)",
+      "Bash(pip install anthropic requests python-dotenv beautifulsoup4 jinja2 pillow --quiet)",
+      "Bash(pip install anthropic requests python-dotenv beautifulsoup4 jinja2 pillow)",
+      "Bash(python -c \"import anthropic, requests, bs4, jinja2, PIL; print\\(''Core packages OK''\\)\")",
+      "Bash(pip install \"anthropic\")",
+      "Bash(python -c \"import anthropic; print\\(''anthropic OK''\\)\")",
+      "Bash(where python python3 py)",
+      "Bash(py -0)",
+      "Bash(pip install weasyprint jinja2 pillow requests beautifulsoup4)",
+      "Bash(python -c \"from weasyprint import HTML; print\\(''WeasyPrint OK''\\)\")",
+      "Bash(where wkhtmltopdf)",
+      "Bash(pip install reportlab)",
+      "Bash(python -c \"from reportlab.lib import colors; print\\(''ReportLab OK''\\)\")",
+      "Bash(python tools/seed_demo_data.py)",
+      "Bash(python -c \":*)",
+      "Bash(python tools/research_reviews.py --competitor asana)",
+      "Bash(python tools/research_reviews.py --competitor clickup)",
+      "Bash(python tools/research_seo.py --competitor monday-com)",
+      "Bash(python tools/research_seo.py --competitor asana)",
+      "Bash(python tools/research_seo.py --competitor clickup)",
+      "Bash(python tools/analyze_competitor.py --competitor monday-com)"
+    ]
+  }
+}

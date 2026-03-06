@@ -1,0 +1,376 @@
+/* ============================================================
+   Competitor Analysis Report — Brand-Injectable CSS
+   Variables are injected by generate_report.py via Jinja2.
+   ============================================================ */
+
+/* Google Fonts import — generated dynamically in report.html */
+
+/* ---------- CSS Variables (overridden per brand) ---------- */
+:root {
+  --color-primary:    {{ colors.primary }};
+  --color-secondary:  {{ colors.secondary }};
+  --color-accent:     {{ colors.accent }};
+  --color-bg:         {{ colors.background }};
+  --color-text:       {{ colors.text }};
+  --color-text-light: {{ colors.text_light }};
+  --color-rule:       {{ colors.secondary }};
+
+  --font-heading: '{{ fonts.heading }}', {{ fonts.fallback }};
+  --font-body:    '{{ fonts.body }}',    {{ fonts.fallback }};
+
+  --page-margin: 18mm 16mm 22mm 16mm;
+}
+
+/* ---------- Page setup ---------- */
+@page {
+  size: A4;
+  margin: var(--page-margin);
+
+  @bottom-center {
+    content: element(page-footer);
+  }
+}
+
+@page :first {
+  margin: 0;
+}
+
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 10pt;
+  line-height: 1.55;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* ---------- Cover page ---------- */
+.cover-page {
+  width: 100%;
+  height: 297mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  page-break-after: always;
+  padding: 30mm 24mm;
+  text-align: center;
+}
+
+.cover-page .logo {
+  max-width: 180px;
+  max-height: 80px;
+  margin-bottom: 24mm;
+  object-fit: contain;
+}
+
+.cover-page h1 {
+  font-family: var(--font-heading);
+  font-size: 28pt;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 6mm;
+  letter-spacing: -0.5px;
+}
+
+.cover-page .subtitle {
+  font-size: 13pt;
+  color: rgba(255,255,255,0.75);
+  margin-bottom: 4mm;
+}
+
+.cover-page .cover-meta {
+  margin-top: 20mm;
+  font-size: 9pt;
+  color: rgba(255,255,255,0.55);
+  border-top: 1px solid rgba(255,255,255,0.2);
+  padding-top: 8mm;
+  width: 100%;
+}
+
+.cover-accent-bar {
+  width: 60px;
+  height: 4px;
+  background: var(--color-secondary);
+  margin: 8mm auto;
+  border-radius: 2px;
+}
+
+/* ---------- Running page footer ---------- */
+.page-footer {
+  position: running(page-footer);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border-top: 1.5px solid var(--color-rule);
+  padding-top: 3mm;
+  font-size: 7.5pt;
+  color: var(--color-text-light);
+}
+
+.page-footer .footer-logo {
+  max-height: 18px;
+  max-width: 80px;
+  object-fit: contain;
+}
+
+.page-footer .footer-date {
+  text-align: right;
+}
+
+.page-footer .page-num::before {
+  content: "Page " counter(page);
+}
+
+/* ---------- Section headings ---------- */
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.2;
+}
+
+h1 { font-size: 20pt; margin-bottom: 6mm; }
+h2 { font-size: 15pt; margin-bottom: 4mm; margin-top: 8mm; }
+h3 { font-size: 12pt; margin-bottom: 3mm; margin-top: 6mm; }
+h4 { font-size: 10pt; margin-bottom: 2mm; margin-top: 4mm; color: var(--color-text); }
+
+/* ---------- Section dividers ---------- */
+.section-rule {
+  height: 3px;
+  background: linear-gradient(to right, var(--color-primary), var(--color-secondary));
+  border: none;
+  border-radius: 2px;
+  margin-bottom: 6mm;
+}
+
+/* ---------- Executive summary ---------- */
+.exec-summary {
+  page-break-before: always;
+  padding-top: 4mm;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6mm;
+  margin-top: 6mm;
+}
+
+.summary-card {
+  border-left: 4px solid var(--color-secondary);
+  background: #f9f9f9;
+  padding: 5mm 6mm;
+  border-radius: 0 4px 4px 0;
+}
+
+.summary-card h3 {
+  font-size: 9pt;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--color-text-light);
+  margin-bottom: 3mm;
+  margin-top: 0;
+}
+
+.summary-card ul {
+  list-style: none;
+  padding: 0;
+}
+
+.summary-card ul li {
+  padding: 1.5mm 0;
+  border-bottom: 0.5px solid #e8e8e8;
+  font-size: 9pt;
+}
+
+.summary-card ul li:last-child { border-bottom: none; }
+
+.summary-card ul li::before {
+  content: "→ ";
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
+/* ---------- Competitor section ---------- */
+.competitor-section {
+  page-break-before: always;
+  padding-top: 4mm;
+}
+
+.competitor-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 5mm;
+  padding-bottom: 4mm;
+  border-bottom: 2px solid var(--color-primary);
+}
+
+.competitor-header-left h2 {
+  margin: 0 0 1mm 0;
+  font-size: 18pt;
+}
+
+.competitor-header-left .competitor-url {
+  font-size: 8.5pt;
+  color: var(--color-text-light);
+}
+
+.threat-badge {
+  display: inline-block;
+  padding: 2mm 5mm;
+  border-radius: 4px;
+  font-size: 8pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.threat-high    { background: #fff0f0; color: #c0392b; border: 1px solid #c0392b; }
+.threat-medium  { background: #fffbe6; color: #d68910; border: 1px solid #d68910; }
+.threat-low     { background: #f0fff4; color: #1e8449; border: 1px solid #1e8449; }
+
+/* ---------- Analysis grid ---------- */
+.analysis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5mm;
+  margin-bottom: 5mm;
+}
+
+.analysis-card {
+  background: #fafafa;
+  border: 0.5px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 4mm 5mm;
+}
+
+.analysis-card.full-width {
+  grid-column: 1 / -1;
+}
+
+.analysis-card h4 {
+  font-size: 8.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--color-text-light);
+  margin-top: 0;
+  margin-bottom: 3mm;
+  padding-bottom: 2mm;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.analysis-card p {
+  font-size: 9pt;
+  margin-bottom: 2mm;
+}
+
+.analysis-card ul {
+  list-style: none;
+  padding: 0;
+}
+
+.analysis-card ul li {
+  font-size: 9pt;
+  padding: 1mm 0;
+  padding-left: 10px;
+  position: relative;
+}
+
+.analysis-card ul li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: var(--color-primary);
+}
+
+/* Strengths / weaknesses colouring */
+.card-strengths ul li::before { color: #1e8449; }
+.card-weaknesses ul li::before { color: #c0392b; }
+.card-opportunities ul li::before { color: var(--color-secondary); font-weight: bold; }
+
+/* ---------- Rating pill ---------- */
+.rating-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.rating-stars {
+  color: var(--color-secondary);
+  letter-spacing: 1px;
+}
+
+/* ---------- Opportunities section (final) ---------- */
+.opportunities-section {
+  page-break-before: always;
+  padding-top: 4mm;
+}
+
+.opportunity-item {
+  margin-bottom: 5mm;
+  padding: 4mm 5mm;
+  border-left: 3px solid var(--color-accent);
+  background: #f7fdf9;
+  border-radius: 0 4px 4px 0;
+}
+
+.opportunity-item h4 {
+  color: var(--color-primary);
+  margin-top: 0;
+  margin-bottom: 2mm;
+}
+
+.opportunity-item p {
+  font-size: 9pt;
+  color: var(--color-text);
+}
+
+/* ---------- Key-value pair ---------- */
+.kv-row {
+  display: flex;
+  gap: 4mm;
+  margin-bottom: 1.5mm;
+  font-size: 9pt;
+}
+
+.kv-label {
+  font-weight: 600;
+  min-width: 85px;
+  color: var(--color-text-light);
+  flex-shrink: 0;
+}
+
+/* ---------- Content volume badge ---------- */
+.badge {
+  display: inline-block;
+  padding: 0.5mm 3mm;
+  border-radius: 10px;
+  font-size: 7.5pt;
+  font-weight: 600;
+}
+
+.badge-high   { background: #e8f5e9; color: #2e7d32; }
+.badge-medium { background: #fff8e1; color: #f57f17; }
+.badge-low    { background: #fce4ec; color: #c62828; }
+.badge-unknown { background: #f5f5f5; color: #757575; }
+
+/* ---------- Utilities ---------- */
+.page-break { page-break-before: always; }
+.text-muted { color: var(--color-text-light); }
+.text-small { font-size: 8pt; }
+.mt-4 { margin-top: 4mm; }
+.mb-4 { margin-bottom: 4mm; }

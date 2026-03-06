@@ -1,0 +1,11 @@
+# Secrets
+.env
+company_profile.json
+.tmp/
+assets/
+__pycache__/
+*.pyc
+credentials.json
+token.json
+.vscode/
+.idea/

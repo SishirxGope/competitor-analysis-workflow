@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \":*)",
+      "Bash(pip install \"reportlab<4\")",
+      "Bash(python -c \"from reportlab.platypus import SimpleDocTemplate; print\\(''ReportLab OK''\\)\")",
+      "Bash(python -c \"open\\(''requirements.txt'',''w''\\).write\\(''requests\\\\npython-dotenv\\\\nbeautifulsoup4\\\\nreportlab<4\\\\njinja2\\\\npillow\\\\n''\\)\")",
+      "Bash(start \"\" \"c:/Users/sishi/OneDrive/Desktop/ai agent demo/.tmp/report/DEMO_competitor_analysis.pdf\")",
+      "Bash(python tools/discover_competitors.py)",
+      "Bash(printf \"all\\\\n\\\\n\")",
+      "Bash(printf \"5,8,11,18\\\\nAsana | https://asana.com\\\\nClickUp | https://clickup.com\\\\n\\\\n\")",
+      "Bash(python tools/scrape_website.py --competitor monday-com)",
+      "Bash(python tools/scrape_website.py --competitor asana)",
+      "Bash(python tools/scrape_website.py --competitor clickup)",
+      "Bash(python tools/research_reviews.py --competitor monday-com)"
+    ]
+  }
+}
